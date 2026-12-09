@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+/private/
+/bin/
+/install/
+__pycache__/

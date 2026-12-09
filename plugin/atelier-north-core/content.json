@@ -1,0 +1,228 @@
+{
+  "projects": [
+    {
+      "title": "Courtyard House",
+      "slug": "courtyard-house",
+      "image": "courtyard-house.jpg",
+      "alt": "Single-storey house in dark timber wrapping a grass courtyard, with glazing onto a warm living room.",
+      "type": "Private house",
+      "location": "Skåne, Sweden",
+      "year": "2026",
+      "area": "185",
+      "materials": "Charred timber / oak / lime plaster",
+      "plan_kind": "courtyard",
+      "heading": "The rooms around the court",
+      "paragraphs": [
+        "Two people work from home here. They can shut a door on a call or have someone stay without giving up the living room. The bedrooms and study sit in separate wings, with the kitchen and dining room between them.",
+        "Most of the glass faces the garden. The walls facing the approach are darker and more closed. You come in through the east wing and reach the kitchen without stepping outside again."
+      ],
+      "caption": "The garden elevation of the living and dining room.",
+      "plan_note": "The long room looks across the court. The side wings screen the lawn from the approach.",
+      "detail_caption": "Oak boards run along the ceiling to the garden doors."
+    },
+    {
+      "title": "Dune House",
+      "slug": "dune-house",
+      "image": "dune-house.jpg",
+      "alt": "Pale brick gabled house beside coastal grasses under a grey sky.",
+      "type": "Private house",
+      "location": "Jutland, Denmark",
+      "year": "2026",
+      "area": "142",
+      "materials": "Pale brick / timber / clay tile",
+      "plan_kind": "coastal",
+      "heading": "A deep opening in the gable",
+      "paragraphs": [
+        "The house sits within a single brick volume to keep the footprint small. The kitchen and living room face the dunes through the large opening. The smaller upstairs window lights a room under the pitched roof.",
+        "The brick returns into the opening. Its depth shades the edge of the glass and gives the gable a visible thickness against the sky."
+      ],
+      "caption": "The gable seen across the dunes.",
+      "plan_note": "The drawing shows the ground floor. The entrance and service rooms sit behind the main room.",
+      "detail_caption": "Brickwork and the deep reveal at the foot of the gable."
+    },
+    {
+      "title": "Window Room",
+      "slug": "window-room",
+      "image": "window-room.jpg",
+      "alt": "Pale plaster living room with an oak window bench and a large view of trees.",
+      "type": "Interior",
+      "location": "Bergen, Norway",
+      "year": "2025",
+      "area": "48",
+      "materials": "Lime plaster / oak / linen",
+      "plan_kind": "window",
+      "heading": "A bench along the window",
+      "paragraphs": [
+        "A low oak bench runs below the glazing. It gives someone a place to read while another person uses the room and keeps books and blankets under the seat.",
+        "The loose furniture stays below the sill. That leaves a view into the trees from the back of the room, even when someone is sitting by the window."
+      ],
+      "caption": "The window seat and the low furniture facing it.",
+      "plan_note": "The bench occupies the full window wall. The door opens behind the sitting area, leaving the route to the seat clear.",
+      "detail_caption": "Oak joinery below the window."
+    },
+    {
+      "title": "Reading Pavilion",
+      "slug": "reading-pavilion",
+      "image": "reading-pavilion.jpg",
+      "alt": "Low brick reading pavilion in woodland with a glazed wall and timber ceiling.",
+      "type": "Public space",
+      "location": "Utrecht, Netherlands",
+      "year": "2025",
+      "area": "96",
+      "materials": "Reclaimed brick / oak / glass",
+      "plan_kind": "reading",
+      "heading": "A reading room beside the path",
+      "paragraphs": [
+        "The tables sit along the glazed wall, where people on the path can see the room in use. A brick wall behind the tables takes the bookshelves. A smaller seat at the end gives one reader some distance from the group.",
+        "The low opening makes the ceiling visible from outside. The timber soffit crosses the glass line and marks the entrance without a separate canopy."
+      ],
+      "caption": "The reading room from the woodland path.",
+      "plan_note": "Visitors enter at one end of the tables. Shelves sit behind them, away from the path through the room.",
+      "detail_caption": "The timber soffit and brick edge at the glazing."
+    },
+    {
+      "title": "Birch Cabin",
+      "slug": "birch-cabin",
+      "image": "birch-cabin.jpg",
+      "alt": "Dark timber cabin with a pitched roof and a glazed front between birch trees.",
+      "type": "Private house",
+      "location": "Dalarna, Sweden",
+      "year": "2025",
+      "area": "64",
+      "materials": "Dark timber / pine / metal roof",
+      "plan_kind": "cabin",
+      "heading": "One room facing the birches",
+      "paragraphs": [
+        "The cabin puts the living room at the glazed end. The bed and washroom fit behind it, where they can use shorter walls and smaller windows.",
+        "Dark boards run up to the verge. From inside, the same pitched roof opens over the living room and keeps the view of the birches clear above the furniture."
+      ],
+      "caption": "The cabin between the birch trunks.",
+      "plan_note": "The entrance is beside the washroom. A short passage opens into the living room and the view.",
+      "detail_caption": "The boards and glazing at the forest end."
+    },
+    {
+      "title": "Corner Bakery",
+      "slug": "corner-bakery",
+      "image": "corner-bakery.jpg",
+      "alt": "Neighbourhood bakery interior with a stainless steel counter, terracotta floor and high windows.",
+      "type": "Public space",
+      "location": "Copenhagen, Denmark",
+      "year": "2026",
+      "area": "82",
+      "materials": "Stainless steel / terracotta / plaster",
+      "plan_kind": "bakery",
+      "heading": "A counter you can see from the door",
+      "paragraphs": [
+        "The counter is visible as soon as the door opens. People order along its front and move to the end for pickup. The seats occupy the perimeter so a queue can form without cutting across the tables.",
+        "Stainless steel covers the surface that staff wipe throughout the day. Terracotta runs across the customer floor, and high windows keep daylight above the display."
+      ],
+      "caption": "The counter and terracotta floor from the customer side.",
+      "plan_note": "The public route follows the counter. Behind it, a separate line connects preparation space and storage.",
+      "detail_caption": "The steel counter meets terracotta at the display edge."
+    }
+  ],
+  "services": [
+    {
+      "title": "Private houses",
+      "description": "Where should the front door go? Which rooms need a view, and which ones need privacy? Those questions determine the first drawings.",
+      "scope": "Site review, room layout, plans and sections, and a proposal for the main materials.",
+      "stages": "Start with the site and your daily routines. Compare two layouts before developing the openings and roof of the chosen option."
+    },
+    {
+      "title": "Interiors",
+      "description": "Start with what the room already has. A good window, an old floor or enough depth for a built-in bench can do more than a new finish.",
+      "scope": "Furniture layouts, storage and joinery drawings, a lighting plan and a finish schedule.",
+      "stages": "Measure the room and draw it with furniture in place. Then work through the joinery and lighting with the people who will install them."
+    },
+    {
+      "title": "Small public spaces",
+      "description": "Draw the route of a first-time visitor and the route staff use on a busy day. They meet at the door, display or counter.",
+      "scope": "A public and service layout, drawings for fixed furniture, and a proposal for finishes and lighting.",
+      "stages": "Test queues, seating and deliveries on the plan. Develop the chosen layout with the relevant access, safety and building specialists."
+    }
+  ],
+  "articles": [
+    {
+      "title": "Where the daylight lands",
+      "slug": "give-daylight-a-place-to-land",
+      "cover": "window-room",
+      "excerpt": "Before choosing a bigger window, draw the table that will sit beside it.",
+      "sections": [
+        {
+          "paragraphs": [
+            "A window can light the wrong part of a room. A patch of sun behind a sofa may look good in an image, while the seat where someone reads is still dark. In a kitchen, the same sun can make a polished worktop hard to use.",
+            "Draw the room at the hour it matters. Mark the chair, the worktop and the places where someone will look towards a screen. On a site with tall trees or houses nearby, mark those too."
+          ]
+        },
+        {
+          "paragraphs": [
+            "In Window Room, the bench sits under the sill and faces the trees. Storage goes below it. That leaves the brightest edge of the room free of tall furniture, and someone sitting farther back can still see the window.",
+            "A side window can make a better reading light than a window directly in front of the chair. Turn the chair on the plan and see where the page sits in relation to the light."
+          ],
+          "heading": "Light at the seat"
+        },
+        {
+          "paragraphs": [
+            "Mark the level of a seated eye and the underside of the window head. A deep reveal or an overhang can block more sky than you expect. The section also shows whether the light reaches a pale ceiling or stops at a dark wall.",
+            "At the next stage, test those choices across seasons with the measured site. The early section gives you a particular window and room to test."
+          ],
+          "heading": "Draw the window in section"
+        }
+      ]
+    },
+    {
+      "title": "What belongs in the entrance",
+      "slug": "the-useful-space-between-rooms",
+      "cover": "courtyard-house",
+      "excerpt": "Draw the arrival from the path to the coat hook. The front door sits somewhere in the middle.",
+      "sections": [
+        {
+          "paragraphs": [
+            "Picture someone coming in with rain on their coat, one hand on the door and the other holding a bag. Where do they put the bag before they take off their shoes? A plan that begins at the door leaf misses most of that movement.",
+            "A shallow recess outside gives someone room to find their keys. Inside, a ledge or bench keeps their belongings out of the path of the door. The coat hook is only useful if the wet coat can drip onto something that is easy to clean."
+          ]
+        },
+        {
+          "paragraphs": [
+            "At Courtyard House, the entrance sits in the east wing and opens into the shared room. A visitor can see the garden across the living room without looking into the bedrooms. The lawn helps them tell which way the house goes.",
+            "You can test a threshold with a door swing and two people drawn on the plan. If someone using the bench blocks the only route, try putting the bench in a recess or turning the door."
+          ],
+          "heading": "Leave a view into the house"
+        },
+        {
+          "paragraphs": [
+            "A wide passage can hold a place to put on shoes or a window worth stopping at. Draw the furniture that makes it useful and leave space for someone to pass. If you cannot fit both, use the floor area in the room it serves."
+          ],
+          "heading": "Keep the passage that earns its space"
+        }
+      ]
+    },
+    {
+      "title": "Where steel meets terracotta",
+      "slug": "choose-materials-at-the-joint",
+      "cover": "corner-bakery",
+      "excerpt": "The joint under a bakery counter tells you more about its materials than a board of samples.",
+      "sections": [
+        {
+          "paragraphs": [
+            "At Corner Bakery, trays slide across the steel counter and customers rest their bags against its edge. The terracotta floor has a different job. It takes foot traffic and needs to be easy to sweep around the base of the counter.",
+            "Draw the joint between the two. A narrow recess can catch crumbs. A proud edge can take the first hit from a mop or a delivery trolley. Decide which piece you would replace if that edge were damaged."
+          ]
+        },
+        {
+          "paragraphs": [
+            "Look at a door pull, the corner of a shelf and the back of a sink. Each gets used and cleaned in a different way. A timber pull can be comfortable in the hand and easy to renew. The splashback needs to take water at its lower edge every day.",
+            "The same question applies to the oak bench in Window Room. If the front wears before the top, can a joiner replace the front without taking the bench out?"
+          ],
+          "heading": "Start with the parts people touch"
+        },
+        {
+          "paragraphs": [
+            "A whole-room image hides the trim and the fasteners. A larger drawing shows where the steel folds, where a screw goes and how the floor meets the counter. For a food space, work through cleaning and the choice of products with the people who will fit and use it."
+          ],
+          "heading": "Draw it large enough to see the fixings"
+        }
+      ]
+    }
+  ]
+}

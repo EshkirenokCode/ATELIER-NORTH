@@ -1,0 +1,140 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "760px",
+      "wideSize": "1400px"
+    },
+    "color": {
+      "defaultPalette": false,
+      "palette": [
+        {
+          "slug": "paper",
+          "name": "Paper",
+          "color": "#f4f2ec"
+        },
+        {
+          "slug": "ink",
+          "name": "Ink",
+          "color": "#252722"
+        },
+        {
+          "slug": "muted",
+          "name": "Muted",
+          "color": "#62665e"
+        },
+        {
+          "slug": "red",
+          "name": "Oxide",
+          "color": "#8d3028"
+        }
+      ]
+    },
+    "typography": {
+      "fluid": true,
+      "fontFamilies": [
+        {
+          "slug": "sans",
+          "name": "Manrope",
+          "fontFamily": "Manrope, Arial, sans-serif",
+          "fontFace": [
+            {
+              "fontFamily": "Manrope",
+              "fontStyle": "normal",
+              "fontWeight": "200 800",
+              "src": [
+                "file:./assets/fonts/manrope.woff2"
+              ],
+              "fontDisplay": "swap"
+            }
+          ]
+        },
+        {
+          "slug": "serif",
+          "name": "Newsreader",
+          "fontFamily": "Newsreader, Georgia, serif",
+          "fontFace": [
+            {
+              "fontFamily": "Newsreader",
+              "fontStyle": "normal",
+              "fontWeight": "200 800",
+              "src": [
+                "file:./assets/fonts/newsreader.woff2"
+              ],
+              "fontDisplay": "swap"
+            }
+          ]
+        }
+      ],
+      "fontSizes": [
+        {
+          "slug": "small",
+          "size": "0.875rem",
+          "name": "Small"
+        },
+        {
+          "slug": "body",
+          "size": "1rem",
+          "name": "Body"
+        },
+        {
+          "slug": "lead",
+          "size": "1.25rem",
+          "name": "Lead"
+        },
+        {
+          "slug": "heading",
+          "size": "3.5rem",
+          "name": "Heading"
+        }
+      ]
+    },
+    "spacing": {
+      "units": [
+        "px",
+        "rem",
+        "vw",
+        "%"
+      ],
+      "blockGap": "30px"
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var:preset|color|paper",
+      "text": "var:preset|color|ink"
+    },
+    "typography": {
+      "fontFamily": "var:preset|font-family|sans",
+      "fontSize": "1rem",
+      "lineHeight": "1.65"
+    },
+    "elements": {
+      "heading": {
+        "typography": {
+          "fontFamily": "var:preset|font-family|serif",
+          "fontWeight": "400"
+        }
+      },
+      "link": {
+        "color": {
+          "text": "var:preset|color|ink"
+        }
+      }
+    }
+  },
+  "templateParts": [
+    {
+      "name": "header",
+      "title": "Site header",
+      "area": "header"
+    },
+    {
+      "name": "footer",
+      "title": "Site footer",
+      "area": "footer"
+    }
+  ]
+}

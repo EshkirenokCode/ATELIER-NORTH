@@ -1,0 +1,88 @@
+name: atelier-north
+
+services:
+  wordpress:
+    image: wordpress:7.1.0-php8.3-apache@sha256:edeeae67330a6c739b030e7eeaaaf6d60e8f17533a4f6217d20f89c04061952c
+    restart: unless-stopped
+    cpus: "0.50"
+    mem_limit: 512m
+    pids_limit: 55
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: atelier
+      WORDPRESS_DB_USER: atelier
+      WORDPRESS_DB_PASSWORD_FILE: /run/secrets/db_password
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_MEMORY_LIMIT', '96M');
+        define('WP_MAX_MEMORY_LIMIT', '192M');
+    secrets:
+      - db_password
+    volumes:
+      - wordpress:/var/www/html
+      - ./theme/atelier-north:/var/www/html/wp-content/themes/atelier-north:ro
+      - ./plugin/atelier-north-core:/var/www/html/wp-content/plugins/atelier-north-core:ro
+      - ./deploy/apache-limits.conf:/etc/apache2/conf-enabled/atelier-limits.conf:ro
+      - ./deploy/php-production.ini:/usr/local/etc/php/conf.d/atelier-north.ini:ro
+      - ./bin/wp-cli.phar:/usr/local/bin/wp-cli.phar:ro
+    ports:
+      - "127.0.0.1:${ATELIER_LOCAL_PORT:-18913}:80"
+    networks:
+      backend:
+      edge:
+        aliases:
+          - atelier-north-web
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  db:
+    image: mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    restart: unless-stopped
+    cpus: "0.35"
+    mem_limit: 384m
+    pids_limit: 70
+    command:
+      - --innodb-buffer-pool-size=64M
+      - --max-connections=25
+      - --performance-schema=OFF
+    environment:
+      MARIADB_DATABASE: atelier
+      MARIADB_USER: atelier
+      MARIADB_PASSWORD_FILE: /run/secrets/db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets:
+      - db_password
+      - db_root_password
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+    volumes:
+      - db:/var/lib/mysql
+    networks:
+      - backend
+    logging: *logging
+
+secrets:
+  db_password:
+    file: ./private/db-password
+  db_root_password:
+    file: ./private/db-root-password
+
+volumes:
+  wordpress:
+  db:
+
+networks:
+  backend:
+    internal: true
+  edge:
+    name: atelier-north-edge

@@ -1,0 +1,16 @@
+.site-header .wp-block-navigation__responsive-container:not(.is-menu-open) {
+    display: block;
+    position: static;
+}
+.site-header .wp-block-navigation__responsive-container-open {
+    display: none;
+}
+.site-header .wp-block-navigation__container {
+    flex-wrap: wrap;
+    gap: 10px 17px;
+}
+.site-header .wp-block-navigation-item__content {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
