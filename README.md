@@ -2,7 +2,7 @@
 
 Atelier North is a WordPress portfolio for a fictional architecture studio. Scroll to assemble a scale model of Courtyard House, compare project photos with floor plans, and manage the portfolio in Gutenberg.
 
-[Open the live demo](https://atelier-north.212-109-194-115.sslip.io/)
+[Open the live demo](https://atelier-north.gulevskii.dev/)
 
 ![Atelier North home page with the completed Courtyard House model](docs/home.webp)
 
