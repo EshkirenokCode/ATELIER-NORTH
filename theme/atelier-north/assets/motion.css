@@ -499,3 +499,34 @@ body.home:has(.model-intro) .site-header {
     .model-intro.is-scrubbable::after { height: 225svh; }
     .model-caption { padding-top: 8px; }
 }
+
+/* Dune House leaves its regular project views available during assembly. */
+.has-dune-assembly:not([data-view]) .study-panes { display: none; }
+.has-dune-assembly { overflow-anchor: none; }
+.dune-figure {
+    width: min(100%, 94svh, 960px);
+    margin-inline: auto;
+}
+.dune-sequence .model-media {
+    background: #f5f2e8;
+    border: 1px solid var(--line);
+}
+.dune-sequence .model-still-model { opacity: 0; }
+.dune-sequence .model-footer {
+    border: 0;
+    padding: 3px 0 0;
+}
+.has-dune-assembly[data-view="assembly"]:has(.dune-sequence.is-scrubbable) .view-controls {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+}
+.dune-sequence.is-scrubbable .dune-stage { position: sticky; top: 55px; }
+.dune-sequence.is-scrubbable::after { content: ""; display: block; height: 190svh; }
+
+@media (max-width: 760px) {
+    .has-dune-assembly .view-controls [role="group"] { width: 100%; }
+    .has-dune-assembly .view-controls button { min-width: 0; padding-inline: clamp(7px,2.25vw,17px); }
+    .dune-sequence.is-scrubbable::after { height: 175svh; }
+}

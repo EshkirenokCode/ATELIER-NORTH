@@ -169,6 +169,8 @@
         const photo = study.querySelector('.study-photo');
         const plan = study.querySelector('.study-plan');
         const buttons = controls.querySelectorAll('[data-view]');
+        const assembly = study.querySelector('.dune-sequence');
+        const panes = study.querySelector('.study-panes');
 
         const wipe = study.querySelector('.wipe-control');
         const slider = wipe?.querySelector('input');
@@ -185,7 +187,17 @@
 
         function setView(view) {
             if (study.dataset.view === view) return;
+            const leavingPinnedAssembly = assembly?.classList.contains('is-scrubbable') &&
+                study.dataset.view === 'assembly' && study.getBoundingClientRect().top < 0;
+            if (leavingPinnedAssembly) {
+                // Return the reader to the controls before removing the scroll distance.
+                window.scrollTo({top: scrollY + study.getBoundingClientRect().top, behavior: 'instant'});
+            }
             study.dataset.view = view;
+            if (assembly) {
+                assembly.hidden = view !== 'assembly';
+                panes.hidden = view === 'assembly';
+            }
             if (wipe) {
                 wipe.hidden = view !== 'wipe';
                 if (view === 'wipe') slider.dispatchEvent(new Event('input'));
@@ -205,7 +217,7 @@
         for (const button of buttons) {
             button.addEventListener('click', () => setView(button.dataset.view));
         }
-        setView('photo');
+        setView(assembly ? 'assembly' : 'photo');
         controls.hidden = false;
     }
 

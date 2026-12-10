@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Atelier North Core
  * Description: Projects, editable project parameters, comparison views and a privacy-preserving demonstration form.
- * Version: 1.6.0
+ * Version: 1.7.0
  * Author: Ilya Gulevskii
  * License: GPL-2.0-or-later
  */
@@ -55,7 +55,7 @@ add_action('init',function(){wp_register_script('an-editor',plugins_url('assets/
 add_action('enqueue_block_editor_assets',function(){wp_enqueue_script('an-editor');});
 add_action('wp_enqueue_scripts',function(){
     wp_enqueue_script('an-interactions',plugins_url('assets/site.js',__FILE__),[],filemtime(__DIR__.'/assets/site.js'),true);
-    if (is_front_page()) {
+    if (is_front_page() || (is_singular('an_project') && an_is_dune_house(get_queried_object_id()))) {
         wp_enqueue_script('an-model-scroll', plugins_url('assets/model-scroll.js', __FILE__), [], filemtime(__DIR__ . '/assets/model-scroll.js'), true);
     }
     wp_localize_script('an-interactions','anSite',['endpoint'=>rest_url('atelier/v1/contact')]);
@@ -136,13 +136,27 @@ function an_render($name, $attrs = [], $post_id = 0) {
         $plan_id = absint(get_post_meta($id, '_an_plan_id', true));
         $plan = wp_get_attachment_image($plan_id, 'large', false, ['alt' => 'Schematic plan of ' . get_the_title($id)]);
         $kind = get_post_meta($id, '_an_plan_kind', true);
-        $photo = an_image($id, 'full', ['loading' => 'eager', 'fetchpriority' => 'high']);
+        $has_assembly = an_is_dune_house($id) && has_post_thumbnail($id) && ($plan || $kind);
+        $photo = an_image($id, 'full', $has_assembly ? [] : ['loading' => 'eager', 'fetchpriority' => 'high']);
         $caption = wp_get_attachment_caption(get_post_thumbnail_id($id));
         ?>
         <header class="project-header"><p class="eyebrow"><?php echo an_type_name($id);?> <span aria-hidden="true">/</span> <?php echo an_meta($id,'location'); ?></p><h1><?php echo esc_html(get_the_title($id));?></h1><dl class="project-facts"><div><dt>Floor area</dt><dd><?php echo an_meta($id,'area');?> m²</dd></div><div><dt>Study year</dt><dd><?php echo an_meta($id,'year');?></dd></div><div><dt>Materials</dt><dd><?php echo an_meta($id,'materials');?></dd></div></dl></header>
         <?php if ($photo || $plan || $kind) { ?>
-            <section class="space-study" aria-label="Visual study">
-                <?php if($photo && ($plan || $kind)){?><div class="view-controls" hidden><div role="group" aria-label="Project views"><button type="button" data-view="photo" aria-pressed="true">Image</button><button type="button" data-view="plan" aria-pressed="false">Plan</button><button type="button" data-view="both" aria-pressed="false">Compare</button><button type="button" data-view="wipe" aria-pressed="false">Reveal</button></div></div><?php }?>
+            <section class="space-study<?php echo $has_assembly ? ' has-dune-assembly' : ''; ?>" aria-label="Visual study">
+                <?php if ($photo && ($plan || $kind)) { ?>
+                    <div class="view-controls" hidden>
+                        <div role="group" aria-label="Project views">
+                            <?php if ($has_assembly) { ?>
+                                <button type="button" data-view="assembly" aria-pressed="true">Assembly</button>
+                            <?php } ?>
+                            <button type="button" data-view="photo" aria-pressed="<?php echo $has_assembly ? 'false' : 'true'; ?>">Image</button>
+                            <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+                            <button type="button" data-view="both" aria-pressed="false">Compare</button>
+                            <button type="button" data-view="wipe" aria-pressed="false">Reveal</button>
+                        </div>
+                    </div>
+                <?php } ?>
+                <?php if ($has_assembly) an_render_dune_assembly(); ?>
                 <div class="study-panes">
                     <?php if ($photo) { ?><figure class="study-photo"><div class="study-photo-frame"><?php echo $photo; ?></div><?php if ($caption) { ?><figcaption><?php echo esc_html($caption); ?></figcaption><?php } ?></figure><?php } ?>
                     <?php if($plan||$kind){?><figure class="study-plan"><div class="study-plan-frame"><?php echo $plan ?: an_plan_svg($kind, get_the_title($id)); ?></div><figcaption>Concept plan. Not to scale.</figcaption></figure><?php }?>

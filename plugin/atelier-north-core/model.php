@@ -50,3 +50,33 @@ function an_render_model_hero($attrs, $project) {
     <span id="<?php echo esc_attr($end_id); ?>" class="model-end" tabindex="-1"></span>
     <?php
 }
+
+function an_is_dune_house($id) {
+    return $id && get_post_type($id) === 'an_project' && get_post_field('post_name', $id) === 'dune-house';
+}
+
+function an_render_dune_assembly() {
+    $assets = plugin_dir_url(__FILE__) . 'assets/dune/';
+    $end_id = wp_unique_id('dune-details-');
+    ?>
+    <section class="dune-sequence" aria-label="Dune House assembly">
+        <div class="dune-stage">
+            <figure class="dune-figure">
+                <div class="model-media">
+                    <img width="704" height="396" class="model-still model-still-site" decoding="async" fetchpriority="high"
+                        src="<?php echo esc_url($assets . 'plan.webp'); ?>" alt="Ground-floor plan of Dune House.">
+                    <img width="704" height="396" class="model-still model-still-model" decoding="async" fetchpriority="low"
+                        src="<?php echo esc_url($assets . 'complete.webp'); ?>" alt="Dune House in pale brick with a dark tiled roof, seen from the dunes.">
+                    <canvas class="model-canvas" width="704" height="396" aria-hidden="true" data-count="156"
+                        data-frames="<?php echo esc_url($assets . 'frames-v1/'); ?>"></canvas>
+                </div>
+                <figcaption class="model-footer" hidden>
+                    <span>↓ &nbsp; Scroll to build</span>
+                    <a href="#<?php echo esc_attr($end_id); ?>">Skip animation <span aria-hidden="true">↘</span></a>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+    <span id="<?php echo esc_attr($end_id); ?>" class="model-end" tabindex="-1"></span>
+    <?php
+}

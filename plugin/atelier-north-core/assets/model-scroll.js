@@ -5,8 +5,6 @@
     const clamp = value => Math.max(0, Math.min(1, value));
     const sheetColumns = 4;
     const framesPerSheet = 12;
-    const sheetCount = 12;
-    const lastFrame = framesPerSheet * sheetCount - 1;
 
     async function decodeSheet(url) {
         const controller = new AbortController();
@@ -36,12 +34,15 @@
         }
     }
 
-    for (const scene of document.querySelectorAll('.model-intro')) {
-        const stage = scene.querySelector('.model-stage');
+    for (const scene of document.querySelectorAll('.model-intro, .dune-sequence')) {
+        const stage = scene.querySelector('.model-stage, .dune-stage');
         const footer = scene.querySelector('.model-footer');
         const canvas = scene.querySelector('.model-canvas');
         const context = canvas?.getContext('2d', {alpha:false});
         if (!context) continue;
+        const frameCount = Number(canvas.dataset.count) || 144;
+        const lastFrame = frameCount - 1;
+        const sheetCount = Math.ceil(frameCount / framesPerSheet);
 
         const end = scene.querySelector('.model-still-model');
         const width = matchMedia('(max-width: 760px)').matches ? 480 : 704;
@@ -125,7 +126,8 @@
             if (dirty) {
                 const bounds = scene.getBoundingClientRect();
                 const distance = scene.offsetHeight - stage.offsetHeight;
-                target = distance > 0 ? clamp(-bounds.top / distance) * lastFrame : 0;
+                const pinnedTop = parseFloat(getComputedStyle(stage).top) || 0;
+                target = distance > 0 ? clamp((pinnedTop - bounds.top) / distance) * lastFrame : 0;
                 if (parked && (target === 0 || target === lastFrame)) position = target;
                 parked = false;
                 if (target > 0) engaged = true;

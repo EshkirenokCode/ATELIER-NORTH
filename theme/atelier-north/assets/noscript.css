@@ -14,3 +14,6 @@
     display: inline-flex;
     align-items: center;
 }
+
+body .has-dune-assembly:not([data-view]) .study-panes { display: grid; }
+body .has-dune-assembly .dune-sequence { display: none; }
