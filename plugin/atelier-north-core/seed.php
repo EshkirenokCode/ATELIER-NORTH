@@ -23,12 +23,16 @@ function an_edition_records($data, $media) {
             $copy .= an_p($paragraph);
         }
         $filename = $slug === 'courtyard-house' ? 'courtyard-interior.jpg' : "$slug-detail.jpg";
-        $detail = !empty($media[$filename]) ? an_img_block($media[$filename], $project['detail_caption']) : '';
+        $detail = '';
+        $plan_note = '';
+        if ($slug !== 'dune-house') {
+            $detail = !empty($media[$filename]) ? an_img_block($media[$filename], $project['detail_caption']) : '';
+            $plan_note = an_group(an_h('On the plan') . an_p($project['plan_note']), 'project-plan-note');
+        }
         $records['an_project'][$slug] = [
             'post_title' => $project['title'],
             'post_excerpt' => $project['paragraphs'][0],
-            'post_content' => an_group(an_group($copy, 'project-copy') . $detail, 'project-editorial')
-                . an_group(an_h('On the plan') . an_p($project['plan_note']), 'project-plan-note'),
+            'post_content' => an_group(an_group($copy, 'project-copy') . $detail, 'project-editorial') . $plan_note,
         ];
     }
 

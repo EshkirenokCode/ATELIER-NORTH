@@ -72,7 +72,7 @@ function an_render_dune_assembly($end_id) {
                 <span class="dune-scroll-cue"><span aria-hidden="true">↓</span> Scroll to build</span>
                 <a href="#<?php echo esc_attr($end_id); ?>">
                     <span class="dune-skip-label">Skip animation</span>
-                    <span class="dune-next-label">Project details</span>
+                    <span class="dune-next-label">Continue</span>
                     <span aria-hidden="true">↘</span>
                 </a>
             </figcaption>

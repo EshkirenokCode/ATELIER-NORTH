@@ -539,7 +539,6 @@ body.home:has(.model-intro) .site-header {
 .dune-reel.is-scrubbable .dune-stage { position: sticky; top: var(--dune-pin); }
 .dune-reel.is-scrubbable .dune-runway { height: clamp(760px, 168svh, 1900px); }
 .dune-reel.is-scrubbable::after { content: ""; display: block; height: clamp(460px, 108svh, 1100px); }
-.dune-detail > .project-plan-note { margin-top: 0 !important; }
 
 @media (min-width: 861px) and (min-height: 640px) {
     .has-dune-assembly:has(.dune-reel.is-scrubbable) > .project-copy {

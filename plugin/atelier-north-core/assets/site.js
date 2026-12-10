@@ -173,13 +173,13 @@
         const panes = study.querySelector('.study-panes');
         const reel = study.querySelector('.dune-reel');
         if (reel) {
-            const editorial = study.closest('.project-main')?.querySelector('.project-story > .project-editorial');
+            const story = study.closest('.project-main')?.querySelector('.project-story');
+            const editorial = story?.querySelector(':scope > .project-editorial');
             const copy = editorial?.querySelector(':scope > .project-copy');
             if (copy) {
                 study.prepend(copy);
-                editorial.classList.add('dune-detail');
-                const note = editorial.parentElement.querySelector(':scope > .project-plan-note');
-                if (note) editorial.prepend(note);
+                if (!editorial.children.length && !editorial.textContent.trim()) editorial.remove();
+                if (!story.children.length && !story.textContent.trim()) story.remove();
             }
         }
 
