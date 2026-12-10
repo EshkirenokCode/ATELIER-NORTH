@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Atelier North Core
  * Description: Projects, editable project parameters, comparison views and a privacy-preserving demonstration form.
- * Version: 1.7.0
+ * Version: 1.8.0
  * Author: Ilya Gulevskii
  * License: GPL-2.0-or-later
  */
@@ -143,6 +143,11 @@ function an_render($name, $attrs = [], $post_id = 0) {
         <header class="project-header"><p class="eyebrow"><?php echo an_type_name($id);?> <span aria-hidden="true">/</span> <?php echo an_meta($id,'location'); ?></p><h1><?php echo esc_html(get_the_title($id));?></h1><dl class="project-facts"><div><dt>Floor area</dt><dd><?php echo an_meta($id,'area');?> m²</dd></div><div><dt>Study year</dt><dd><?php echo an_meta($id,'year');?></dd></div><div><dt>Materials</dt><dd><?php echo an_meta($id,'materials');?></dd></div></dl></header>
         <?php if ($photo || $plan || $kind) { ?>
             <section class="space-study<?php echo $has_assembly ? ' has-dune-assembly' : ''; ?>" aria-label="Visual study">
+                <?php if ($has_assembly) { ?>
+                <?php $end_id = wp_unique_id('dune-details-'); ?>
+                <div class="dune-reel">
+                    <div class="dune-stage">
+                <?php } ?>
                 <?php if ($photo && ($plan || $kind)) { ?>
                     <div class="view-controls" hidden>
                         <div role="group" aria-label="Project views">
@@ -156,7 +161,7 @@ function an_render($name, $attrs = [], $post_id = 0) {
                         </div>
                     </div>
                 <?php } ?>
-                <?php if ($has_assembly) an_render_dune_assembly(); ?>
+                <?php if ($has_assembly) an_render_dune_assembly($end_id); ?>
                 <div class="study-panes">
                     <?php if ($photo) { ?><figure class="study-photo"><div class="study-photo-frame"><?php echo $photo; ?></div><?php if ($caption) { ?><figcaption><?php echo esc_html($caption); ?></figcaption><?php } ?></figure><?php } ?>
                     <?php if($plan||$kind){?><figure class="study-plan"><div class="study-plan-frame"><?php echo $plan ?: an_plan_svg($kind, get_the_title($id)); ?></div><figcaption>Concept plan. Not to scale.</figcaption></figure><?php }?>
@@ -169,7 +174,15 @@ function an_render($name, $attrs = [], $post_id = 0) {
                 <?php } ?>
                 </div>
                 <p class="wipe-help" hidden>Slide to compare the floor plan and photograph.</p>
+                <?php if ($has_assembly) { ?>
+                    </div>
+                    <div class="dune-runway" aria-hidden="true"></div>
+                </div>
+                <?php } ?>
             </section>
+            <?php if ($has_assembly) { ?>
+                <span id="<?php echo esc_attr($end_id); ?>" class="model-end" tabindex="-1"></span>
+            <?php } ?>
         <?php } ?>
         <?php
     } elseif ($name === 'next-project') {

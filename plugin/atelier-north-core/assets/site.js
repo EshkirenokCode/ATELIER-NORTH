@@ -171,6 +171,17 @@
         const buttons = controls.querySelectorAll('[data-view]');
         const assembly = study.querySelector('.dune-sequence');
         const panes = study.querySelector('.study-panes');
+        const reel = study.querySelector('.dune-reel');
+        if (reel) {
+            const editorial = study.closest('.project-main')?.querySelector('.project-story > .project-editorial');
+            const copy = editorial?.querySelector(':scope > .project-copy');
+            if (copy) {
+                study.prepend(copy);
+                editorial.classList.add('dune-detail');
+                const note = editorial.parentElement.querySelector(':scope > .project-plan-note');
+                if (note) editorial.prepend(note);
+            }
+        }
 
         const wipe = study.querySelector('.wipe-control');
         const slider = wipe?.querySelector('input');
@@ -187,16 +198,17 @@
 
         function setView(view) {
             if (study.dataset.view === view) return;
-            const leavingPinnedAssembly = assembly?.classList.contains('is-scrubbable') &&
-                study.dataset.view === 'assembly' && study.getBoundingClientRect().top < 0;
-            if (leavingPinnedAssembly) {
+            if (reel?.classList.contains('is-scrubbable') && study.dataset.view === 'assembly') {
                 // Return the reader to the controls before removing the scroll distance.
-                window.scrollTo({top: scrollY + study.getBoundingClientRect().top, behavior: 'instant'});
+                const pin = parseFloat(getComputedStyle(controls.parentElement).top);
+                const top = reel.getBoundingClientRect().top;
+                if (top < pin) window.scrollTo({top: scrollY + top - pin, behavior: 'instant'});
             }
             study.dataset.view = view;
             if (assembly) {
                 assembly.hidden = view !== 'assembly';
                 panes.hidden = view === 'assembly';
+                reel.dispatchEvent(new Event('an:viewchange'));
             }
             if (wipe) {
                 wipe.hidden = view !== 'wipe';

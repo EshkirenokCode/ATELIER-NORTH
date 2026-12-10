@@ -6,13 +6,17 @@
     const sheetColumns = 4;
     const framesPerSheet = 12;
 
-    async function decodeSheet(url) {
+    async function decodeSheet(url, cache) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 8000);
         try {
-            const response = await fetch(url, {signal: controller.signal});
-            if (!response.ok) throw new Error('Could not load assembly frames');
-            const blob = await response.blob();
+            let blob = cache?.get(url);
+            if (!blob) {
+                const response = await fetch(url, {signal: controller.signal});
+                if (!response.ok) throw new Error('Could not load assembly frames');
+                blob = await response.blob();
+                cache?.set(url, blob);
+            }
             if (typeof createImageBitmap === 'function') {
                 try {
                     return await createImageBitmap(blob);
@@ -34,8 +38,10 @@
         }
     }
 
-    for (const scene of document.querySelectorAll('.model-intro, .dune-sequence')) {
+    for (const scene of document.querySelectorAll('.model-intro, .dune-reel')) {
         const stage = scene.querySelector('.model-stage, .dune-stage');
+        const assembly = scene.querySelector('.dune-sequence');
+        const runway = scene.querySelector('.dune-runway');
         const footer = scene.querySelector('.model-footer');
         const canvas = scene.querySelector('.model-canvas');
         const context = canvas?.getContext('2d', {alpha:false});
@@ -51,6 +57,7 @@
         canvas.height = height;
 
         const sheets = new Map();
+        const compressedSheets = runway ? new Map() : undefined;
         let wanted = [];
         let pending = 0;
         let animationFrame;
@@ -78,8 +85,11 @@
                 const url = canvas.dataset.frames + width + '-' + String(group).padStart(2, '0') + '.webp';
                 sheets.set(group, {loading:true});
                 ++pending;
-                decodeSheet(url).catch(() => {
-                    if (wanted.includes(group)) return decodeSheet(url);
+                decodeSheet(url, compressedSheets).catch(() => {
+                    if (wanted.includes(group)) {
+                        compressedSheets?.delete(url);
+                        return decodeSheet(url, compressedSheets);
+                    }
                 }).then(bitmap => {
                     if (bitmap && wanted.includes(group)) sheets.set(group, {bitmap});
                     else {
@@ -107,27 +117,43 @@
             fetchWanted();
         }
 
-        function paint(index, bitmap) {
-            if (index === rendered) return;
+        function draw(index, bitmap) {
+            const slot = index % framesPerSheet;
+            const x = (slot % sheetColumns) * width;
+            const y = Math.floor(slot / sheetColumns) * height;
+            context.drawImage(bitmap, x, y, width, height, 0, 0, width, height);
+        }
+
+        function paint(frame, bitmap) {
+            if (frame === rendered) return;
             if (bitmap) {
-                const slot = index % framesPerSheet;
-                const x = (slot % sheetColumns) * width;
-                const y = Math.floor(slot / sheetColumns) * height;
-                context.drawImage(bitmap, x, y, width, height, 0, 0, width, height);
+                const index = Math.floor(frame);
+                draw(index, bitmap);
+                if (frame > index) {
+                    const following = sheets.get(Math.floor((index + 1) / framesPerSheet))?.bitmap;
+                    if (following) {
+                        context.globalAlpha = frame - index;
+                        draw(index + 1, following);
+                        context.globalAlpha = 1;
+                    }
+                }
             }
-            canvas.style.opacity = String(clamp(index / 7));
-            end.style.opacity = String(clamp((index - (lastFrame - 10)) / 10));
-            if (index === lastFrame) canvas.style.opacity = '0';
-            rendered = index;
+            canvas.style.opacity = frame === lastFrame ? '0' : String(clamp(frame / (runway ? 3 : 7)));
+            const fade = runway ? 4 : 10;
+            end.style.opacity = String(clamp((frame - (lastFrame - fade)) / fade));
+            if (runway) scene.classList.toggle('is-complete', frame === lastFrame);
+            rendered = frame;
         }
 
         function update(now) {
             animationFrame = undefined;
             if (dirty) {
                 const bounds = scene.getBoundingClientRect();
-                const distance = scene.offsetHeight - stage.offsetHeight;
+                const distance = runway ? runway.offsetHeight : scene.offsetHeight - stage.offsetHeight;
                 const pinnedTop = parseFloat(getComputedStyle(stage).top) || 0;
-                target = distance > 0 ? clamp((pinnedTop - bounds.top) / distance) * lastFrame : 0;
+                const progress = distance > 0 ? clamp((pinnedTop - bounds.top) / distance) : 0;
+                const paced = runway ? progress + .28 * progress * (1 - progress) : progress;
+                target = paced * lastFrame;
                 if (parked && (target === 0 || target === lastFrame)) position = target;
                 parked = false;
                 if (target > 0) engaged = true;
@@ -137,16 +163,25 @@
             // Limit catch-up after large wheel steps. Keep the previous frame while a sheet loads.
             const elapsed = lastTick === undefined ? 16.7 : Math.min(27, now - lastTick);
             const difference = target - position;
-            const easing = difference * (1 - Math.exp(-elapsed / 78));
-            const step = Math.sign(easing) * Math.min(Math.abs(easing), elapsed * .073);
+            // Settle before the end of the sticky hold even after a fast flick.
+            const finishing = runway && target === lastFrame;
+            const response = finishing ? 34 : (runway ? 64 : 78);
+            const easing = difference * (1 - Math.exp(-elapsed / response));
+            const speed = finishing ? .24 : (runway ? .098 + .067 * clamp(Math.abs(difference) / 58) : .073);
+            const step = Math.sign(easing) * Math.min(Math.abs(easing), elapsed * speed);
             const candidate = Math.abs(difference) < .24 ? target : position + step;
-            const index = Math.round(candidate);
+            const frame = runway ? Math.round(candidate * 4) / 4 : Math.round(candidate);
+            const index = Math.floor(frame);
             const group = Math.floor(index / framesPerSheet);
             const direction = difference < 0 ? -1 : 1;
-            if (engaged) keep([group, group + direction, group - direction, group + 2 * direction]);
+            if (engaged) {
+                keep(runway
+                    ? [group, group + direction, group + 2 * direction, group - direction, group + 3 * direction]
+                    : [group, group + direction, group - direction, group + 2 * direction]);
+            }
 
             const entry = sheets.get(group);
-            if (index !== 0 && index !== lastFrame && !entry?.bitmap) {
+            if (frame !== 0 && frame !== lastFrame && !entry?.bitmap) {
                 lastTick = undefined;
                 if (entry?.failed) {
                     failed = true;
@@ -154,14 +189,14 @@
                 }
                 return;
             }
-            paint(index, entry?.bitmap);
+            paint(frame, entry?.bitmap);
             position = candidate;
             lastTick = position !== target ? now : undefined;
             if (lastTick !== undefined) schedule();
         }
 
         function setMode() {
-            enabled = preference.matches && !failed;
+            enabled = preference.matches && !failed && !assembly?.hidden;
             scene.classList.toggle('is-scrubbable', enabled);
             footer.hidden = !enabled;
             if (enabled) {
@@ -176,6 +211,7 @@
             rendered = -1;
             canvas.style.removeProperty('opacity');
             end.style.removeProperty('opacity');
+            scene.classList.remove('is-complete');
         }
 
         function positionChanged() {
@@ -191,7 +227,7 @@
 
         function warmFirstSheet() {
             if (document.readyState === 'complete' && enabled && active && !engaged &&
-                !navigator.connection?.saveData && !document.hidden) keep([0]);
+                !navigator.connection?.saveData && !document.hidden) keep(runway ? [0, 1] : [0]);
         }
 
         if ('IntersectionObserver' in window) {
@@ -209,7 +245,7 @@
                     positionChanged();
                     warmFirstSheet();
                 }
-            }).observe(scene);
+            }, {rootMargin: runway ? '220px 0px' : '0px'}).observe(scene);
         }
         addEventListener('wheel', engage, {passive:true});
         scene.addEventListener('touchstart', engage, {passive:true});
@@ -218,6 +254,10 @@
         addEventListener('pageshow', positionChanged);
         document.addEventListener('visibilitychange', positionChanged);
         preference.addEventListener('change', setMode);
+        if (runway) scene.addEventListener('an:viewchange', () => {
+            setMode();
+            warmFirstSheet();
+        });
 
         setMode();
         if (document.readyState === 'complete') warmFirstSheet();
