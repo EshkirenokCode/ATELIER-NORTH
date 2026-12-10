@@ -32,8 +32,8 @@ function an_render_model_hero($attrs, $project) {
                                 sizes="<?php echo esc_attr($sizes); ?>" decoding="async"
                                 fetchpriority="<?php echo $name === 'site' ? 'high' : 'low'; ?>">
                         <?php } ?>
-                        <video class="model-video" width="896" height="504" muted playsinline preload="none"
-                            disablepictureinpicture aria-hidden="true" data-src="<?php echo esc_url($assets . 'assembly.mp4'); ?>"></video>
+                        <canvas class="model-canvas" width="704" height="396" aria-hidden="true"
+                            data-frames="<?php echo esc_url($assets . 'frames-v1/'); ?>"></canvas>
                     </div>
                     <figcaption class="model-caption">
                         <span><?php echo esc_html(get_the_title($project)); ?></span>

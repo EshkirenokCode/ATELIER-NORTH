@@ -3,125 +3,222 @@
 
     const preference = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 510px)');
     const clamp = value => Math.max(0, Math.min(1, value));
-    const framesPerSecond = 24;
-    const followTime = 70;
+    const sheetColumns = 4;
+    const framesPerSheet = 12;
+    const sheetCount = 12;
+    const lastFrame = framesPerSheet * sheetCount - 1;
+
+    async function decodeSheet(url) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await fetch(url, {signal: controller.signal});
+            if (!response.ok) throw new Error('Could not load assembly frames');
+            const blob = await response.blob();
+            if (typeof createImageBitmap === 'function') {
+                try {
+                    return await createImageBitmap(blob);
+                } catch {
+                    // Some browsers can decode WebP through an image element only.
+                }
+            }
+            const objectUrl = URL.createObjectURL(blob);
+            try {
+                const image = new Image();
+                image.src = objectUrl;
+                await image.decode();
+                return image;
+            } finally {
+                URL.revokeObjectURL(objectUrl);
+            }
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
 
     for (const scene of document.querySelectorAll('.model-intro')) {
         const stage = scene.querySelector('.model-stage');
         const footer = scene.querySelector('.model-footer');
+        const canvas = scene.querySelector('.model-canvas');
+        const context = canvas?.getContext('2d', {alpha:false});
+        if (!context) continue;
+
         const end = scene.querySelector('.model-still-model');
-        const video = scene.querySelector('.model-video');
+        const width = matchMedia('(max-width: 760px)').matches ? 480 : 704;
+        const height = width * 9 / 16;
+        canvas.width = width;
+        canvas.height = height;
 
-        let frame;
+        const sheets = new Map();
+        let wanted = [];
+        let pending = 0;
+        let animationFrame;
         let lastTick;
-        let started = false;
-        let failed = false;
         let enabled = false;
-        let inView = true;
-        let needsPosition = true;
+        let active = true;
+        let engaged = false;
+        let parked = false;
+        let failed = false;
+        let dirty = true;
         let target = 0;
-        let progress = 0;
-        let decoded = 0;
-        let hasFrames = false;
-        let videoOpacity;
-        let endOpacity;
+        let position = 0;
+        let rendered = -1;
 
-        function requestUpdate() {
-            if (enabled && !frame) frame = requestAnimationFrame(update);
+        function schedule() {
+            if (enabled && active && !document.hidden && !animationFrame) {
+                animationFrame = requestAnimationFrame(update);
+            }
         }
 
-        function load() {
-            if (!enabled || !inView || started) return;
-            started = true;
-            video.preload = 'auto';
-            video.src = video.dataset.src;
+        function fetchWanted() {
+            for (const group of wanted) {
+                if (pending >= 2) break;
+                if (sheets.has(group)) continue;
+                const url = canvas.dataset.frames + width + '-' + String(group).padStart(2, '0') + '.webp';
+                sheets.set(group, {loading:true});
+                ++pending;
+                decodeSheet(url).catch(() => {
+                    if (wanted.includes(group)) return decodeSheet(url);
+                }).then(bitmap => {
+                    if (bitmap && wanted.includes(group)) sheets.set(group, {bitmap});
+                    else {
+                        bitmap?.close?.();
+                        sheets.delete(group);
+                    }
+                }).catch(() => {
+                    sheets.set(group, {failed:true});
+                }).finally(() => {
+                    --pending;
+                    fetchWanted();
+                    schedule();
+                });
+            }
+        }
+
+        function keep(groups) {
+            wanted = groups.filter(group => group >= 0 && group < sheetCount);
+            for (const [group, entry] of sheets) {
+                if (!wanted.includes(group) && !entry.loading) {
+                    entry.bitmap?.close?.();
+                    sheets.delete(group);
+                }
+            }
+            fetchWanted();
+        }
+
+        function paint(index, bitmap) {
+            if (index === rendered) return;
+            if (bitmap) {
+                const slot = index % framesPerSheet;
+                const x = (slot % sheetColumns) * width;
+                const y = Math.floor(slot / sheetColumns) * height;
+                context.drawImage(bitmap, x, y, width, height, 0, 0, width, height);
+            }
+            canvas.style.opacity = String(clamp(index / 7));
+            end.style.opacity = String(clamp((index - (lastFrame - 10)) / 10));
+            if (index === lastFrame) canvas.style.opacity = '0';
+            rendered = index;
         }
 
         function update(now) {
-            frame = undefined;
-            if (needsPosition) {
+            animationFrame = undefined;
+            if (dirty) {
                 const bounds = scene.getBoundingClientRect();
                 const distance = scene.offsetHeight - stage.offsetHeight;
-                target = distance > 0 ? clamp(-bounds.top / distance) : 0;
-                needsPosition = false;
-                if (scrollY > 0 && bounds.top < innerHeight && bounds.bottom > 0) load();
+                target = distance > 0 ? clamp(-bounds.top / distance) * lastFrame : 0;
+                if (parked && (target === 0 || target === lastFrame)) position = target;
+                parked = false;
+                if (target > 0) engaged = true;
+                dirty = false;
             }
 
-            // Ease the video position between wheel steps while the page scrolls normally.
-            const elapsed = lastTick === undefined ? 16.7 : Math.min(34, now - lastTick);
-            progress += (target - progress) * (1 - Math.exp(-elapsed / followTime));
-            const following = Math.abs(target - progress) > .002;
-            if (!following) progress = target;
-            lastTick = following ? now : undefined;
+            // Limit catch-up after large wheel steps. Keep the previous frame while a sheet loads.
+            const elapsed = lastTick === undefined ? 16.7 : Math.min(27, now - lastTick);
+            const difference = target - position;
+            const easing = difference * (1 - Math.exp(-elapsed / 78));
+            const step = Math.sign(easing) * Math.min(Math.abs(easing), elapsed * .073);
+            const candidate = Math.abs(difference) < .24 ? target : position + step;
+            const index = Math.round(candidate);
+            const group = Math.floor(index / framesPerSheet);
+            const direction = difference < 0 ? -1 : 1;
+            if (engaged) keep([group, group + direction, group - direction, group + 2 * direction]);
 
-            const ready = video.readyState >= 2 && Number.isFinite(video.duration);
-            if (ready && !video.seeking) {
-                const lastIndex = Math.ceil(video.duration * framesPerSecond) - 1;
-                const index = Math.min(Math.floor(progress * video.duration * framesPerSecond), lastIndex);
-                const time = Math.min((index + .5) / framesPerSecond, video.duration - .001);
-                if (Math.abs(video.currentTime - time) > .02) video.currentTime = time;
+            const entry = sheets.get(group);
+            if (index !== 0 && index !== lastFrame && !entry?.bitmap) {
+                lastTick = undefined;
+                if (entry?.failed) {
+                    failed = true;
+                    setMode();
+                }
+                return;
             }
-
-            // Fade the sharp stills against the frame the browser has actually decoded.
-            const shown = hasFrames ? decoded : progress;
-            const startBlend = hasFrames && shown > .005 ? clamp(shown / .055) : 0;
-            const endBlend = clamp((shown - .90) / .10);
-            const finished = shown >= .995 ? 1 : endBlend;
-            if (startBlend !== videoOpacity) {
-                video.style.opacity = String(startBlend);
-                videoOpacity = startBlend;
-            }
-            if (finished !== endOpacity) {
-                end.style.opacity = String(finished);
-                endOpacity = finished;
-            }
-            if (following) requestUpdate();
-        }
-
-        function updatePosition() {
-            needsPosition = true;
-            requestUpdate();
+            paint(index, entry?.bitmap);
+            position = candidate;
+            lastTick = position !== target ? now : undefined;
+            if (lastTick !== undefined) schedule();
         }
 
         function setMode() {
-            enabled = Boolean(preference.matches && video.canPlayType('video/mp4') && !failed);
+            enabled = preference.matches && !failed;
             scene.classList.toggle('is-scrubbable', enabled);
             footer.hidden = !enabled;
             if (enabled) {
-                updatePosition();
-            } else {
-                if (frame) cancelAnimationFrame(frame);
-                frame = lastTick = videoOpacity = endOpacity = undefined;
-                video.style.removeProperty('opacity');
-                end.style.removeProperty('opacity');
+                dirty = true;
+                schedule();
+                return;
             }
+            if (animationFrame) cancelAnimationFrame(animationFrame);
+            animationFrame = lastTick = undefined;
+            keep([]);
+            position = 0;
+            rendered = -1;
+            canvas.style.removeProperty('opacity');
+            end.style.removeProperty('opacity');
         }
 
-        video.addEventListener('loadeddata', () => {
-            hasFrames = true;
-            requestUpdate();
-        });
-        video.addEventListener('seeked', () => {
-            decoded = clamp(video.currentTime / video.duration);
-            requestUpdate();
-        });
-        video.addEventListener('error', () => {
-            failed = true;
-            setMode();
-        });
+        function positionChanged() {
+            dirty = true;
+            schedule();
+        }
+
+        function engage() {
+            if (!enabled || !active) return;
+            engaged = true;
+            schedule();
+        }
+
+        function warmFirstSheet() {
+            if (document.readyState === 'complete' && enabled && active && !engaged &&
+                !navigator.connection?.saveData && !document.hidden) keep([0]);
+        }
+
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(([entry]) => {
-                inView = entry.isIntersecting;
-                updatePosition();
+                active = entry.isIntersecting;
+                if (!enabled) return;
+                if (!active) {
+                    keep([]);
+                    parked = true;
+                    engaged = false;
+                    position = entry.boundingClientRect.bottom < 0 ? lastFrame : 0;
+                    lastTick = undefined;
+                    paint(position);
+                } else {
+                    positionChanged();
+                    warmFirstSheet();
+                }
             }).observe(scene);
         }
-        addEventListener('wheel', load, {passive:true});
-        scene.addEventListener('touchstart', load, {passive:true});
-        addEventListener('scroll', () => {
-            if (inView) updatePosition();
-        }, {passive:true});
-        addEventListener('resize', updatePosition, {passive:true});
+        addEventListener('wheel', engage, {passive:true});
+        scene.addEventListener('touchstart', engage, {passive:true});
+        addEventListener('scroll', positionChanged, {passive:true});
+        addEventListener('resize', positionChanged, {passive:true});
+        addEventListener('pageshow', positionChanged);
+        document.addEventListener('visibilitychange', positionChanged);
         preference.addEventListener('change', setMode);
+
         setMode();
+        if (document.readyState === 'complete') warmFirstSheet();
+        else addEventListener('load', warmFirstSheet, {once:true});
     }
 })();

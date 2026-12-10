@@ -439,12 +439,12 @@ body.home:has(.model-intro) .site-header {
     aspect-ratio: 16 / 9;
     background: #172b30;
 }
-.model-media > :is(img,video) {
+.model-media > :is(img, canvas) {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
     object-fit: contain;
 }
-.model-video { opacity: 0; z-index: 1; pointer-events: none; }
+.model-canvas { opacity: 0; z-index: 1; pointer-events: none; }
 .model-still-model { z-index: 2; }
 .model-caption {
     display: flex;
