@@ -4,7 +4,6 @@
     const preference = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 510px)');
     const clamp = value => Math.max(0, Math.min(1, value));
     const sheetColumns = 4;
-    const framesPerSheet = 12;
 
     async function decodeSheet(url, cache) {
         const controller = new AbortController();
@@ -12,7 +11,7 @@
         try {
             let blob = cache?.get(url);
             if (!blob) {
-                const response = await fetch(url, {signal: controller.signal});
+                const response = await fetch(url, {signal: controller.signal, cache:'force-cache'});
                 if (!response.ok) throw new Error('Could not load animation frames');
                 blob = await response.blob();
                 cache?.set(url, blob);
@@ -49,10 +48,11 @@
         const frameCount = Number(canvas.dataset.count) || 144;
         const format = canvas.dataset.format || 'webp';
         const lastFrame = frameCount - 1;
+        const framesPerSheet = sheetColumns * (Number(canvas.dataset.sheetRows) || 3);
         const sheetCount = Math.ceil(frameCount / framesPerSheet);
 
         const end = scene.querySelector('.model-still-model');
-        const width = matchMedia('(max-width: 760px)').matches ? 480 : 704;
+        const width = matchMedia('(max-width: 760px)').matches ? (Number(canvas.dataset.mobileWidth) || 480) : canvas.width;
         const height = width * 9 / 16;
         canvas.width = width;
         canvas.height = height;

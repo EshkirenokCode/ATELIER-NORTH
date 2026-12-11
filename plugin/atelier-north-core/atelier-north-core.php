@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Atelier North Core
  * Description: Projects, editable project parameters, comparison views and a privacy-preserving demonstration form.
- * Version: 1.10.0
+ * Version: 1.10.1
  * Author: Ilya Gulevskii
  * License: GPL-2.0-or-later
  */
