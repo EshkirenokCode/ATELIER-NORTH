@@ -1,7 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
-function an_plan_svg($kind, $title = '') {
+function an_plan_definition($kind) {
     $plans = [
         'courtyard' => [
             'outline' => 'M74 76H686V426H534V222H226V426H74Z',
@@ -82,7 +82,11 @@ function an_plan_svg($kind, $title = '') {
         ],
     ];
 
-    $plan = $plans[$kind] ?? $plans['compact'];
+    return $plans[$kind] ?? $plans['compact'];
+}
+
+function an_plan_svg($kind, $title = '') {
+    $plan = an_plan_definition($kind);
     $pattern_id = wp_unique_id('an-plan-hatch-');
     ob_start();
     ?>

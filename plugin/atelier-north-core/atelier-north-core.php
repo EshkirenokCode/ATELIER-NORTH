@@ -2,12 +2,13 @@
 /**
  * Plugin Name: Atelier North Core
  * Description: Projects, editable project parameters, comparison views and a privacy-preserving demonstration form.
- * Version: 1.8.1
+ * Version: 1.9.0
  * Author: Ilya Gulevskii
  * License: GPL-2.0-or-later
  */
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/plans.php';
+require_once __DIR__ . '/process.php';
 require_once __DIR__ . '/folio.php';
 require_once __DIR__ . '/model.php';
 
@@ -31,6 +32,7 @@ function an_register() {
             'linkLabel' => ['type' => 'string', 'default' => 'View project'],
         ],
         'projects' => ['limit' => ['type' => 'integer', 'default' => 6]],
+        'process-drawing' => [],
         'project-details' => [],
         'next-project' => [],
         'journal' => [],
@@ -100,6 +102,8 @@ function an_render($name, $attrs = [], $post_id = 0) {
     ob_start();
     if($name==='hero') {
         an_render_folio($attrs);
+    } elseif ($name === 'process-drawing') {
+        an_render_process_drawing();
     } elseif($name==='projects') {
         $limit=isset($attrs['limit'])?absint($attrs['limit']):6;
         $featured = $limit === 3;

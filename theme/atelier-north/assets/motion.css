@@ -17,6 +17,122 @@
 
 .project-card-link:hover .card-caption h2 { text-decoration: underline; text-decoration-color: var(--accent); }
 
+.home-process > .section-heading { border: 0; padding-top: 0; }
+.process-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(24px, 5vw, 84px);
+}
+.process-diagram {
+    --process-paper: #203c35;
+    --process-ink: #e4e4cd;
+    --process-marks: #a2baac;
+    --process-accent: #edb991;
+    color: var(--process-ink);
+    background: var(--process-paper);
+    min-width: 0;
+}
+.process-diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 760 / 492;
+    background:
+        repeating-linear-gradient(0deg, #f1efce0f 0 1px, transparent 1px 100%),
+        repeating-linear-gradient(90deg, #f1efce0f 0 1px, transparent 1px 100%);
+    background-size: 3.125% 4.827%;
+}
+.process-diagram figcaption {
+    border-top: 1px solid #e4e4cd35;
+    padding: 10px clamp(12px, 1.8vw, 24px);
+    font-size: .75rem;
+}
+.process-diagram figcaption span { margin-inline: 5px; color: var(--process-accent); }
+.process-diagram :is(.process-boundary, .process-contours, .process-tree,
+    .process-fitout, .process-court, .process-leaders) { stroke: var(--process-marks); }
+.process-contours { opacity: .37; stroke-width: 1.45; }
+.process-boundary, .process-court { stroke-dasharray: 4 6; opacity: .68; }
+.process-tree, .process-fitout { stroke-width: 1.7; }
+.process-outline { stroke: var(--process-ink); stroke-width: 5; }
+.process-walls { stroke: var(--process-ink); stroke-width: 3; }
+.process-route, .process-detail-accent { stroke: var(--process-accent); stroke-width: 3; stroke-linecap: round; }
+.process-route-dot { fill: var(--process-accent); }
+.process-detail-labels { fill: var(--process-ink); font: 21px var(--sans); }
+.process-detail-layer,
+.process-diagram[data-view="site"] .process-layout-layer,
+.process-diagram[data-view="details"] :is(.process-site-layer, .process-layout-layer, .process-route-layer) {
+    visibility: hidden;
+    opacity: 0;
+}
+.process-diagram[data-view="details"] .process-detail-layer { visibility: visible; opacity: 1; }
+.home-process .process-columns { display: grid !important; gap: 0 !important; margin: 0; }
+.home-process .process-columns > .wp-block-column {
+    min-width: 0;
+    border-top: 1px solid var(--line);
+    padding: clamp(13px, 1.8vw, 23px) 0;
+}
+.home-process .process-columns > .wp-block-column:last-child { border-bottom: 1px solid var(--line); }
+.home-process .process-columns h3 {
+    padding: 0;
+    border: 0;
+    margin: 0 0 7px;
+    font-size: clamp(24px, 2.6vw, 37px);
+    line-height: 1.1;
+}
+.home-process .process-columns p { max-width: 37ch; margin: 0; font-size: clamp(15px, 1.2vw, 17px); }
+.process-step-button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    text-align: start;
+}
+.process-step-button[aria-pressed="true"] { color: var(--accent); }
+.process-step-marker {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font: 16px/1 var(--sans);
+}
+.process-step-button[aria-pressed="true"] .process-step-marker {
+    color: var(--paper);
+    border-color: var(--accent);
+    background: var(--accent);
+}
+@media (hover: hover) {
+    .process-step-button:hover .process-step-marker { border-color: var(--accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .process-diagram.is-drawing .process-trace {
+        stroke-dasharray: 1;
+        animation: process-trace .85s var(--an-glide) both;
+    }
+    .process-diagram.is-drawing .process-route { animation-delay: .4s; animation-duration: 1s; }
+    .process-diagram.is-drawing[data-view="site"] .process-route { animation-delay: 0s; }
+    .process-diagram.is-drawing :is(.process-fitout, .process-court, .process-detail-labels) {
+        animation: process-ink-in .6s ease .35s both;
+    }
+    .process-diagram.is-drawing .process-route-dot { animation: process-ink-in .22s ease 1.14s both; }
+    .process-diagram.is-drawing[data-view="site"] .process-route-dot { animation-delay: .68s; }
+}
+@keyframes process-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes process-ink-in { from { opacity: 0; } }
+@media (max-width: 760px) {
+    .process-spread { grid-template-columns: minmax(0, 1fr); }
+    .home-process .process-columns > .wp-block-column { padding-block: 7px 15px; }
+    .process-detail-labels { font-size: 25px; }
+}
+
 .view-controls button {
     position: relative;
     box-shadow: none;

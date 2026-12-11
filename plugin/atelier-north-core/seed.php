@@ -5,6 +5,10 @@ function an_h($text,$level=2){return '<!-- wp:heading {"level":'.$level.'} --><h
 function an_group($content,$class){return '<!-- wp:group {"className":"'.$class.'","layout":{"type":"default"}} --><div class="wp-block-group '.$class.'">'.$content.'</div><!-- /wp:group -->';}
 function an_columns($cols,$class=''){return '<!-- wp:columns {"className":"'.$class.'"} --><div class="wp-block-columns '.$class.'">'.implode('',array_map(function($c){return '<!-- wp:column --><div class="wp-block-column">'.$c.'</div><!-- /wp:column -->';},$cols)).'</div><!-- /wp:columns -->';}
 function an_img_block($id,$caption='',$class=''){return '<!-- wp:image {"id":'.$id.',"sizeSlug":"full","linkDestination":"none","className":"'.$class.'"} --><figure class="wp-block-image size-full '.$class.'"><img src="'.esc_url(wp_get_attachment_url($id)).'" alt="'.esc_attr(get_post_meta($id,'_wp_attachment_image_alt',true)).'" class="wp-image-'.$id.'"/>'.($caption?'<figcaption class="wp-element-caption">'.esc_html($caption).'</figcaption>':'').'</figure><!-- /wp:image -->';}
+function an_home_process_section($heading, $steps) {
+    $spread = an_group('<!-- wp:atelier/process-drawing /-->' . $steps, 'process-spread');
+    return an_group($heading . $spread, 'home-section home-process');
+}
 function an_seed_media($filename,$alt,$caption=''){
     $source=__DIR__.'/assets/images/'.$filename;if(!file_exists($source))return 0;
     $existing=get_posts(['post_type'=>'attachment','post_status'=>'inherit','meta_key'=>'_an_seed_asset','meta_value'=>$filename,'posts_per_page'=>1]);
@@ -60,20 +64,18 @@ function an_edition_records($data, $media) {
         'home-section'
     );
     $home .= an_group(
-        an_p('The studio', 'eyebrow')
-        . an_h('Start with the way in')
+        an_h('Start with the way in')
         . an_p('In Courtyard House, the entrance turns towards the kitchen. In Corner Bakery, you can see where to order from the door. Both plans begin with what someone does when they arrive.')
         . an_p('<a class="text-link" href="/studio/">About Atelier North</a>'),
         'home-section studio-intro'
     );
-    $home .= an_group(
-        an_group(an_h('How a plan develops'), 'section-heading')
-        . an_columns([
+    $home .= an_home_process_section(
+        an_group(an_h('How a plan develops'), 'section-heading'),
+        an_columns([
             an_h('Site', 3) . an_p('Walk the approach and note where the sun falls and what is worth keeping.'),
             an_h('Layout', 3) . an_p('Draw the rooms with people and furniture in them. Check which doors need to close.'),
             an_h('Details', 3) . an_p('Draw the window, wall and floor together. Decide which parts someone will need to clean or repair.'),
-        ], 'process-columns'),
-        'home-section'
+        ], 'process-columns')
     );
     $home .= an_group(
         an_h('Have a brief in mind?') . an_p('<a class="text-link" href="/contact/">Try a sample brief</a>'),

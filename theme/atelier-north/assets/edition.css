@@ -61,21 +61,21 @@
     .project-card img { animation: none; }
 }
 .studio-intro {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 20px clamp(36px, 8vw, 160px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 2vw, 29px);
+    padding-block: clamp(39px, 6.1vw, 94px);
+    text-align: center;
 }
-.studio-intro .eyebrow {
-    grid-column: 1;
-    grid-row: 1 / span 3;
+.studio-intro > .eyebrow { display: none; }
+.studio-intro > .wp-block-heading { margin: 0; text-wrap: balance; }
+.studio-intro > p:not(.eyebrow) {
+    max-width: 48ch;
     margin: 0;
-    padding-top: 7px;
+    font-size: clamp(16px, 1.4vw, 19px);
+    text-wrap: pretty;
 }
-.studio-intro > .wp-block-heading, .studio-intro > p:not(.eyebrow) {
-    grid-column: 2;
-    margin: 0;
-}
-.studio-intro > p:not(.eyebrow) { max-width: 550px; }
 .process-columns h3 { margin-bottom: 13px; }
 .invitation { padding-block: 45px 20px; }
 
@@ -200,8 +200,6 @@
     .selected-grid .project-entry:first-child img { aspect-ratio: 1.24; }
     .selected-grid .project-entry:nth-child(n+2) img { aspect-ratio: 1.45; }
     .section-heading { margin-bottom: 24px !important; }
-    .studio-intro { padding-block: 30px; grid-template-columns: 1fr; }
-    .studio-intro :is(.eyebrow, .wp-block-heading, p:not(.eyebrow)) { grid-column: 1; grid-row: auto; }
     .project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px; }
     .project-facts div:last-child { grid-column: 1 / -1; }
     .space-study[data-view="both"] .study-panes, .project-editorial { grid-template-columns: 1fr; }

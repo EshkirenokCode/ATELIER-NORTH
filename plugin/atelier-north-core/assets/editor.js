@@ -8,6 +8,7 @@
       linkLabel: { type: 'string', default: 'View project' }
     }],
     projects: ['Project collection', { limit: { type: 'integer', default: 6 } }],
+    'process-drawing': ['Design process drawing'],
     'project-details': ['Project photograph & plan'],
     'next-project': ['Next project'],
     journal: ['Journal articles'],

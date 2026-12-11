@@ -15,6 +15,64 @@
         }
     }
 
+    for (const process of document.querySelectorAll('.home-process')) {
+        const diagram = process.querySelector('.process-diagram');
+        const drawing = diagram?.querySelector('svg');
+        const headings = [...process.querySelectorAll('.process-columns .wp-block-column > h3')];
+        if (!drawing || headings.length !== 3) continue;
+
+        const views = [
+            ['site', 'Courtyard House site contours, trees and the approach from the entry.'],
+            ['layout', 'Courtyard House layout with rooms wrapped around an open court.'],
+            ['details', 'Section through the courtyard window, showing glazing, oak frame and stone paving.'],
+        ];
+        let observer;
+
+        function trace() {
+            if (!motion.matches) return;
+            if (diagram.classList.contains('is-drawing')) {
+                diagram.classList.remove('is-drawing');
+                // Recalculate once on a view change so the selected linework can redraw.
+                diagram.getBoundingClientRect();
+            }
+            diagram.classList.add('is-drawing');
+        }
+
+        const buttons = headings.map((heading, index) => {
+            const [view, description] = views[index];
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'process-step-button';
+            button.setAttribute('aria-controls', drawing.id);
+            button.setAttribute('aria-pressed', String(diagram.dataset.view === view));
+            button.append(...heading.childNodes);
+            const marker = document.createElement('span');
+            marker.className = 'process-step-marker';
+            marker.setAttribute('aria-hidden', 'true');
+            marker.textContent = '↗';
+            button.append(marker);
+            heading.append(button);
+            button.addEventListener('click', () => {
+                observer?.disconnect();
+                if (diagram.dataset.view === view) return;
+                diagram.dataset.view = view;
+                drawing.setAttribute('aria-label', description);
+                for (const control of buttons) control.setAttribute('aria-pressed', String(control === button));
+                trace();
+            });
+            return button;
+        });
+
+        if (motion.matches && 'IntersectionObserver' in window) {
+            observer = new IntersectionObserver(([entry]) => {
+                if (!entry.isIntersecting) return;
+                observer.disconnect();
+                trace();
+            }, { rootMargin: '0px 0px 80px 0px', threshold: .25 });
+            observer.observe(diagram);
+        }
+    }
+
     for (const folio of document.querySelectorAll('.folio')) {
         const deck = folio.querySelector('.print-deck');
         const prints = [...deck.querySelectorAll('.folio-print')];
