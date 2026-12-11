@@ -622,51 +622,65 @@ body.home:has(.model-intro) .site-header {
     .model-caption { padding-top: 8px; }
 }
 
-/* Dune House leaves its regular project views available during assembly. */
-.has-dune-assembly:not([data-view]) .study-panes { display: none; }
-.has-dune-assembly {
-    --dune-pin: clamp(32px, 10svh, 105px);
+/* The film and the still project views share the same stage. */
+.has-project-motion:not([data-view]) .study-panes { display: none; }
+.has-project-motion {
+    --project-motion-pin: clamp(32px, 10svh, 105px);
     border-top: 1px solid var(--line);
     padding-top: clamp(18px, 3vw, 44px);
     overflow-anchor: none;
 }
-.has-dune-assembly:has(> .project-copy) {
+.has-project-motion:has(> .project-copy) {
     display: grid;
     grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr);
     align-items: start;
     gap: clamp(28px, 5vw, 90px);
 }
-.has-dune-assembly > .project-copy h2 {
+.has-project-motion > .project-copy h2 {
     font-size: clamp(36px, 4.3vw, 74px);
     text-wrap: balance;
 }
-.has-dune-assembly > .project-copy p { line-height: 1.65; }
-.dune-reel { min-width: 0; }
-.dune-stage { max-width: min(100%, calc(145svh - 100px)); margin-inline: auto; }
-.dune-stage .view-controls { margin-bottom: 12px; }
-.dune-stage .view-controls [role="group"] { width: 100%; }
-.dune-stage .view-controls button { flex: 1; min-width: 0; }
-.dune-sequence { position: relative; }
-.dune-sequence .model-media {
+.has-project-motion > .project-copy p { line-height: 1.65; }
+.project-motion-reel { min-width: 0; }
+.project-motion-stage { max-width: min(100%, calc(145svh - 100px)); margin-inline: auto; }
+.project-motion-reel[data-sequence="window-room"] .project-motion-stage {
+    max-width: min(100%, 94svh, 920px);
+}
+.project-motion-stage .view-controls { margin-bottom: 12px; }
+.project-motion-stage .view-controls [role="group"] { width: 100%; }
+.project-motion-stage .view-controls button { flex: 1; min-width: 0; }
+.project-motion-sequence { position: relative; }
+.project-motion-sequence .model-media {
     background: #eeebdd;
     border: 1px solid var(--line);
 }
-.dune-sequence .model-still-model { opacity: 0; }
-.dune-reel.is-scrubbable .dune-stage { position: sticky; top: var(--dune-pin); }
-.dune-reel.is-scrubbable .dune-runway { height: clamp(760px, 168svh, 1900px); }
-.dune-reel.is-scrubbable::after { content: ""; display: block; height: clamp(460px, 108svh, 1100px); }
+.project-motion-sequence .model-still-model { opacity: 0; }
+.project-motion-reel[data-sequence="window-room"].has-frame-error .model-still-model { opacity: 1; }
+.project-motion-reel.is-scrubbable .project-motion-stage { position: sticky; top: var(--project-motion-pin); }
+.project-motion-reel.is-scrubbable .project-motion-runway { height: clamp(760px, 168svh, 1900px); }
+.project-motion-reel.is-scrubbable::after { content: ""; display: block; height: clamp(460px, 108svh, 1100px); }
+.project-motion-reel[data-sequence="window-room"].is-scrubbable .project-motion-runway {
+    height: clamp(800px, 183svh, 2000px);
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 509px) {
+    .project-motion-reel[data-sequence="window-room"] .model-still-model { opacity: 1; }
+}
 
 @media (min-width: 861px) and (min-height: 640px) {
-    .has-dune-assembly:has(.dune-reel.is-scrubbable) > .project-copy {
+    .has-project-motion:has(.project-motion-reel.is-scrubbable) > .project-copy {
         position: sticky;
-        top: var(--dune-pin);
+        top: var(--project-motion-pin);
     }
 }
 @media (max-width: 860px) {
-    .has-dune-assembly:has(> .project-copy) { grid-template-columns: minmax(0, 1fr); }
-    .has-dune-assembly { --dune-pin: clamp(12px, 5svh, 48px); }
-    .has-dune-assembly > .project-copy h2 { text-wrap: initial; }
-    .dune-stage .view-controls button { padding-inline: clamp(3px, 1.4vw, 14px); }
-    .dune-reel.is-scrubbable .dune-runway { height: clamp(700px, 150svh, 1300px); }
-    .dune-reel.is-scrubbable::after { height: clamp(440px, 102svh, 1000px); }
+    .has-project-motion:has(> .project-copy) { grid-template-columns: minmax(0, 1fr); }
+    .has-project-motion { --project-motion-pin: clamp(12px, 5svh, 48px); }
+    .has-project-motion > .project-copy h2 { text-wrap: initial; }
+    .project-motion-stage .view-controls button { padding-inline: clamp(3px, 1.4vw, 14px); }
+    .project-motion-reel.is-scrubbable .project-motion-runway { height: clamp(700px, 150svh, 1300px); }
+    .project-motion-reel[data-sequence="window-room"].is-scrubbable .project-motion-runway {
+        height: clamp(740px, 166svh, 1450px);
+    }
+    .project-motion-reel.is-scrubbable::after { height: clamp(440px, 102svh, 1000px); }
 }

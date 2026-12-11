@@ -48,22 +48,47 @@ function an_render_model_hero($attrs, $project) {
     <?php
 }
 
-function an_is_dune_house($id) {
-    return $id && get_post_type($id) === 'an_project' && get_post_field('post_name', $id) === 'dune-house';
+function an_project_motion($id) {
+    $projects = [
+        'dune-house' => [
+            'folder' => 'dune',
+            'button' => 'Assembly',
+            'label' => 'Dune House assembly',
+            'frames' => 156,
+            'stills' => [
+                ['plan.webp', 'Ground-floor plan of Dune House.'],
+                ['complete.webp', 'Dune House in pale brick with a dark tiled roof, seen from the dunes.'],
+            ],
+        ],
+        'window-room' => [
+            'folder' => 'window-room',
+            'button' => 'Film',
+            'label' => 'Window Room from the garden view to the interior',
+            'frames' => 168,
+            'format' => 'avif',
+            'stills' => [
+                ['forest.webp', 'A forked tree and a moss-covered boulder seen through the oak window.'],
+                ['interior.webp', 'The Window Room with a long oak bench, a stone table and a linen sofa.'],
+            ],
+        ],
+    ];
+    return $id && get_post_type($id) === 'an_project' ? ($projects[get_post_field('post_name', $id)] ?? null) : null;
 }
 
-function an_render_dune_assembly($end_id) {
-    $assets = plugin_dir_url(__FILE__) . 'assets/dune/';
+function an_render_project_motion($motion, $end_id) {
+    $assets = plugin_dir_url(__FILE__) . 'assets/' . $motion['folder'] . '/';
     ?>
-    <section class="dune-sequence" aria-label="Dune House assembly">
-        <a class="model-skip-link" href="#<?php echo esc_attr($end_id); ?>" hidden>Skip to project navigation</a>
-        <figure class="dune-figure">
+    <section class="project-motion-sequence" aria-label="<?php echo esc_attr($motion['label']); ?>">
+        <a class="model-skip-link" href="#<?php echo esc_attr($end_id); ?>" hidden>Skip to project details</a>
+        <figure>
             <div class="model-media">
-                <img width="704" height="396" class="model-still model-still-site" decoding="async" fetchpriority="high"
-                    src="<?php echo esc_url($assets . 'plan.webp'); ?>" alt="Ground-floor plan of Dune House.">
-                <img width="704" height="396" class="model-still model-still-model" decoding="async" fetchpriority="low"
-                    src="<?php echo esc_url($assets . 'complete.webp'); ?>" alt="Dune House in pale brick with a dark tiled roof, seen from the dunes.">
-                <canvas class="model-canvas" width="704" height="396" aria-hidden="true" data-count="156"
+                <?php foreach ($motion['stills'] as $index => [$file, $alt]) { ?>
+                    <img width="704" height="396" class="model-still <?php echo $index === 0 ? 'model-still-site' : 'model-still-model'; ?>"
+                        decoding="async" fetchpriority="<?php echo $index === 0 ? 'high' : 'low'; ?>"
+                        src="<?php echo esc_url($assets . $file); ?>" alt="<?php echo esc_attr($alt); ?>">
+                <?php } ?>
+                <canvas class="model-canvas" width="704" height="396" aria-hidden="true"
+                    data-count="<?php echo esc_attr($motion['frames']); ?>" data-format="<?php echo esc_attr($motion['format'] ?? 'webp'); ?>"
                     data-frames="<?php echo esc_url($assets . 'frames-v1/'); ?>"></canvas>
             </div>
         </figure>

@@ -13,7 +13,7 @@
             let blob = cache?.get(url);
             if (!blob) {
                 const response = await fetch(url, {signal: controller.signal});
-                if (!response.ok) throw new Error('Could not load assembly frames');
+                if (!response.ok) throw new Error('Could not load animation frames');
                 blob = await response.blob();
                 cache?.set(url, blob);
             }
@@ -21,7 +21,7 @@
                 try {
                     return await createImageBitmap(blob);
                 } catch {
-                    // Some browsers can decode WebP through an image element only.
+                    // Some browsers can decode the format through an image element only.
                 }
             }
             const objectUrl = URL.createObjectURL(blob);
@@ -38,15 +38,16 @@
         }
     }
 
-    for (const scene of document.querySelectorAll('.model-intro, .dune-reel')) {
-        const stage = scene.querySelector('.model-stage, .dune-stage');
-        const assembly = scene.querySelector('.dune-sequence');
-        const runway = scene.querySelector('.dune-runway');
+    for (const scene of document.querySelectorAll('.model-intro, .project-motion-reel')) {
+        const stage = scene.querySelector('.model-stage, .project-motion-stage');
+        const sequence = scene.querySelector('.project-motion-sequence');
+        const runway = scene.querySelector('.project-motion-runway');
         const skipLink = scene.querySelector('.model-skip-link');
         const canvas = scene.querySelector('.model-canvas');
         const context = canvas?.getContext('2d', {alpha:false});
         if (!context) continue;
         const frameCount = Number(canvas.dataset.count) || 144;
+        const format = canvas.dataset.format || 'webp';
         const lastFrame = frameCount - 1;
         const sheetCount = Math.ceil(frameCount / framesPerSheet);
 
@@ -82,7 +83,7 @@
             for (const group of wanted) {
                 if (pending >= 2) break;
                 if (sheets.has(group)) continue;
-                const url = canvas.dataset.frames + width + '-' + String(group).padStart(2, '0') + '.webp';
+                const url = canvas.dataset.frames + width + '-' + String(group).padStart(2, '0') + '.' + format;
                 sheets.set(group, {loading:true});
                 ++pending;
                 decodeSheet(url, compressedSheets).catch(() => {
@@ -195,8 +196,9 @@
         }
 
         function setMode() {
-            enabled = preference.matches && !failed && !assembly?.hidden;
+            enabled = preference.matches && !failed && !sequence?.hidden;
             scene.classList.toggle('is-scrubbable', enabled);
+            if (failed) scene.classList.add('has-frame-error');
             if (skipLink) skipLink.hidden = !enabled;
             if (enabled) {
                 dirty = true;

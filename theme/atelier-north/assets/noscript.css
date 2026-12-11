@@ -15,5 +15,5 @@
     align-items: center;
 }
 
-body .has-dune-assembly:not([data-view]) .study-panes { display: grid; }
-body .has-dune-assembly .dune-sequence { display: none; }
+body .has-project-motion:not([data-view]) .study-panes { display: grid; }
+body .has-project-motion .project-motion-sequence { display: none; }

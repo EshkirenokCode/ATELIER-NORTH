@@ -227,10 +227,10 @@
         const photo = study.querySelector('.study-photo');
         const plan = study.querySelector('.study-plan');
         const buttons = controls.querySelectorAll('[data-view]');
-        const assembly = study.querySelector('.dune-sequence');
+        const sequence = study.querySelector('.project-motion-sequence');
         const panes = study.querySelector('.study-panes');
-        const reel = study.querySelector('.dune-reel');
-        if (reel) {
+        const reel = study.querySelector('.project-motion-reel');
+        if (reel?.dataset.sequence === 'dune') {
             const story = study.closest('.project-main')?.querySelector('.project-story');
             const editorial = story?.querySelector(':scope > .project-editorial');
             const copy = editorial?.querySelector(':scope > .project-copy');
@@ -256,16 +256,16 @@
 
         function setView(view) {
             if (study.dataset.view === view) return;
-            if (reel?.classList.contains('is-scrubbable') && study.dataset.view === 'assembly') {
+            if (reel?.classList.contains('is-scrubbable') && study.dataset.view === 'motion') {
                 // Return the reader to the controls before removing the scroll distance.
                 const pin = parseFloat(getComputedStyle(controls.parentElement).top);
                 const top = reel.getBoundingClientRect().top;
                 if (top < pin) window.scrollTo({top: scrollY + top - pin, behavior: 'instant'});
             }
             study.dataset.view = view;
-            if (assembly) {
-                assembly.hidden = view !== 'assembly';
-                panes.hidden = view === 'assembly';
+            if (sequence) {
+                sequence.hidden = view !== 'motion';
+                panes.hidden = view === 'motion';
                 reel.dispatchEvent(new Event('an:viewchange'));
             }
             if (wipe) {
@@ -287,7 +287,7 @@
         for (const button of buttons) {
             button.addEventListener('click', () => setView(button.dataset.view));
         }
-        setView(assembly ? 'assembly' : 'photo');
+        setView(sequence ? 'motion' : 'photo');
         controls.hidden = false;
     }
 
