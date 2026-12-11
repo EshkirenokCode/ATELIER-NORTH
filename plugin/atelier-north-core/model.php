@@ -13,6 +13,7 @@ function an_render_model_hero($attrs, $project) {
     ?>
     <section class="model-intro" aria-labelledby="<?php echo esc_attr($heading_id); ?>">
         <div class="model-stage">
+            <a class="model-skip-link" href="#<?php echo esc_attr($end_id); ?>" hidden>Skip to selected work</a>
             <div class="model-layout">
                 <div class="model-copy">
                     <p class="eyebrow">Architecture portfolio</p>
@@ -41,10 +42,6 @@ function an_render_model_hero($attrs, $project) {
                     </figcaption>
                 </figure>
             </div>
-            <div class="model-footer" hidden>
-                <span aria-hidden="true">↓ &nbsp; Scroll to assemble</span>
-                <a href="#<?php echo esc_attr($end_id); ?>">Skip to selected work <span aria-hidden="true">↘</span></a>
-            </div>
         </div>
     </section>
     <span id="<?php echo esc_attr($end_id); ?>" class="model-end" tabindex="-1"></span>
@@ -59,6 +56,7 @@ function an_render_dune_assembly($end_id) {
     $assets = plugin_dir_url(__FILE__) . 'assets/dune/';
     ?>
     <section class="dune-sequence" aria-label="Dune House assembly">
+        <a class="model-skip-link" href="#<?php echo esc_attr($end_id); ?>" hidden>Skip to project navigation</a>
         <figure class="dune-figure">
             <div class="model-media">
                 <img width="704" height="396" class="model-still model-still-site" decoding="async" fetchpriority="high"
@@ -68,14 +66,6 @@ function an_render_dune_assembly($end_id) {
                 <canvas class="model-canvas" width="704" height="396" aria-hidden="true" data-count="156"
                     data-frames="<?php echo esc_url($assets . 'frames-v1/'); ?>"></canvas>
             </div>
-            <figcaption class="model-footer" hidden>
-                <span class="dune-scroll-cue"><span aria-hidden="true">↓</span> Scroll to build</span>
-                <a href="#<?php echo esc_attr($end_id); ?>">
-                    <span class="dune-skip-label">Skip animation</span>
-                    <span class="dune-next-label">Continue</span>
-                    <span aria-hidden="true">↘</span>
-                </a>
-            </figcaption>
         </figure>
     </section>
     <?php

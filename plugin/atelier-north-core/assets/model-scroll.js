@@ -42,7 +42,7 @@
         const stage = scene.querySelector('.model-stage, .dune-stage');
         const assembly = scene.querySelector('.dune-sequence');
         const runway = scene.querySelector('.dune-runway');
-        const footer = scene.querySelector('.model-footer');
+        const skipLink = scene.querySelector('.model-skip-link');
         const canvas = scene.querySelector('.model-canvas');
         const context = canvas?.getContext('2d', {alpha:false});
         if (!context) continue;
@@ -141,7 +141,6 @@
             canvas.style.opacity = frame === lastFrame ? '0' : String(clamp(frame / (runway ? 3 : 7)));
             const fade = runway ? 4 : 10;
             end.style.opacity = String(clamp((frame - (lastFrame - fade)) / fade));
-            if (runway) scene.classList.toggle('is-complete', frame === lastFrame);
             rendered = frame;
         }
 
@@ -198,7 +197,7 @@
         function setMode() {
             enabled = preference.matches && !failed && !assembly?.hidden;
             scene.classList.toggle('is-scrubbable', enabled);
-            footer.hidden = !enabled;
+            if (skipLink) skipLink.hidden = !enabled;
             if (enabled) {
                 dirty = true;
                 schedule();
@@ -211,7 +210,6 @@
             rendered = -1;
             canvas.style.removeProperty('opacity');
             end.style.removeProperty('opacity');
-            scene.classList.remove('is-complete');
         }
 
         function positionChanged() {
